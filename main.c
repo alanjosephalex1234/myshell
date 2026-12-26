@@ -7,7 +7,7 @@
 
 int main(){
     
-    char a[50];
+    char a[100];
     char *args[20];
     int counter;
 
@@ -36,7 +36,9 @@ int main(){
             if(args[0] != NULL){
                 if(strcmp(args[0], "cd") == 0){
                     if(args[1] == NULL){
-                        printf("%s: missing folder\n", args[0]);
+                        if(chdir(getenv("HOME")) == -1){
+                            perror(args[0]);
+                        }
                     }
                     else{
                         if(chdir(args[1]) == -1){
