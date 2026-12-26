@@ -8,12 +8,14 @@
 int main(){
     
     char a[100];
+    char cwd[1024];
     char *args[20];
     int counter;
 
     while(true){
         counter = 0;
-        printf("> ");
+        getcwd(cwd, sizeof(cwd));
+        printf("%s> ", cwd);
         if(fgets(a, sizeof(a), stdin) == NULL){
             printf("\n");
             break;
