@@ -34,15 +34,28 @@ int main(){
             }
             args[counter] = NULL;
             if(args[0] != NULL){
-                pid_t pid = fork();
-                if(pid == 0){
-                    execvp(args[0], args);
-                    perror(args[0]);
-                    exit(1);
+                if(strcmp(args[0], "cd") == 0){
+                    if(args[1] == NULL){
+                        printf("%s: missing folder\n", args[0]);
+                    }
+                    else{
+                        if(chdir(args[1]) == -1){
+                            perror(args[0]);
+                        }
+                    }
                 }
                 else{
-                    wait(NULL);
+                    pid_t pid = fork();
+                    if(pid == 0){
+                        execvp(args[0], args);
+                        perror(args[0]);
+                        exit(1);
+                    }
+                    else{
+                        wait(NULL);
+                    }
                 }
+                
             }
         }
     }
