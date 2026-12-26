@@ -55,18 +55,21 @@ int main(){
                     pid_t pid = fork();
                     if(pid == 0){
                         char *file = NULL;
+                        char *infile = NULL;
                         int append = 0;
-                        for(i = 0; args[i] != NULL; i++){
+                        for(i = 0; i < counter; i++){
                             if(strcmp(args[i], ">") == 0){
                                 file = args[i + 1];
                                 args[i] = NULL;
-                                break;
                             }
                             else if(strcmp(args[i], ">>") == 0){
                                 file = args[i + 1];
                                 args[i] = NULL;
                                 append = 1;
-                                break;
+                            }
+                            else if(strcmp(args[i], "<") == 0){
+                                infile = args[i + 1];
+                                args[i] = NULL;
                             }
                         }
                         if(file != NULL){
@@ -81,6 +84,15 @@ int main(){
                                 exit(1);
                             }
                             dup2(fd, STDOUT_FILENO);
+                            close(fd);
+                        }
+                        if(infile != NULL){
+                            fd = open(infile, O_RDONLY);
+                            if(fd == -1){
+                                perror(infile);
+                                exit(1);
+                            }
+                            dup2(fd, STDIN_FILENO);
                             close(fd);
                         }
                         execvp(args[0], args);
