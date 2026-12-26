@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <stdlib.h>
+#include <fcntl.h>
 
 int main(){
     
@@ -11,6 +12,8 @@ int main(){
     char cwd[1024];
     char *args[20];
     int counter;
+    int fd;
+    int i;
 
     while(true){
         counter = 0;
@@ -51,6 +54,23 @@ int main(){
                 else{
                     pid_t pid = fork();
                     if(pid == 0){
+                        char *file = NULL;
+                        for(i = 0; args[i] != NULL; i++){
+                            if(strcmp(args[i], ">") == 0){
+                                file = args[i + 1];
+                                args[i] = NULL;
+                                break;
+                            }
+                        }
+                        if(file != NULL){
+                            fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                            if(fd == -1){
+                                perror(file);
+                                exit(1);
+                            }
+                            dup2(fd, STDOUT_FILENO);
+                            close(fd);
+                        }
                         execvp(args[0], args);
                         perror(args[0]);
                         exit(1);
