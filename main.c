@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 int main(){
     
@@ -17,7 +18,11 @@ int main(){
             if(strcmp(a, "exit") == 0){
                 break;
             }
-            printf("[%s]\n", a);
+            char *word = strtok(a, " ");
+            while(word != NULL){
+                printf("[%s]\n", word);
+                word = strtok(NULL, " ");
+            }
         }
     }
     return 0;
