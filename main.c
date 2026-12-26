@@ -55,15 +55,27 @@ int main(){
                     pid_t pid = fork();
                     if(pid == 0){
                         char *file = NULL;
+                        int append = 0;
                         for(i = 0; args[i] != NULL; i++){
                             if(strcmp(args[i], ">") == 0){
                                 file = args[i + 1];
                                 args[i] = NULL;
                                 break;
                             }
+                            else if(strcmp(args[i], ">>") == 0){
+                                file = args[i + 1];
+                                args[i] = NULL;
+                                append = 1;
+                                break;
+                            }
                         }
                         if(file != NULL){
-                            fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                            if(append == 1){
+                                fd = open(file, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                            }
+                            else{
+                                fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                            }
                             if(fd == -1){
                                 perror(file);
                                 exit(1);
