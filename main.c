@@ -1,12 +1,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
+#include <sys/wait.h>
+#include <stdlib.h>
 
 int main(){
     
     char a[50];
     char *args[20];
-    int i;
     int counter;
 
     while(true){
@@ -31,12 +33,15 @@ int main(){
                 word = strtok(NULL, " ");
             }
             args[counter] = NULL;
-            for(i = 0; i < 19; i++){
-                if(args[i] != NULL){
-                    printf("[%s]\n", args[i]);
+            if(args[0] != NULL){
+                pid_t pid = fork();
+                if(pid == 0){
+                    execvp(args[0], args);
+                    perror(args[0]);
+                    exit(1);
                 }
                 else{
-                    break;
+                    wait(NULL);
                 }
             }
         }
