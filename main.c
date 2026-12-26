@@ -7,7 +7,7 @@
 #include <fcntl.h>
 
 int main(){
-    
+
     char a[100];
     char cwd[1024];
     char *args[20];
@@ -19,7 +19,7 @@ int main(){
         counter = 0;
         getcwd(cwd, sizeof(cwd));
         printf("%s> ", cwd);
-        if(fgets(a, sizeof(a), stdin) == NULL){
+        if (fgets(a, sizeof(a), stdin) == NULL){
             printf("\n");
             break;
         }
@@ -52,58 +52,92 @@ int main(){
                     }
                 }
                 else{
-                    pid_t pid = fork();
-                    if(pid == 0){
-                        char *file = NULL;
-                        char *infile = NULL;
-                        int append = 0;
-                        for(i = 0; i < counter; i++){
-                            if(strcmp(args[i], ">") == 0){
-                                file = args[i + 1];
-                                args[i] = NULL;
-                            }
-                            else if(strcmp(args[i], ">>") == 0){
-                                file = args[i + 1];
-                                args[i] = NULL;
-                                append = 1;
-                            }
-                            else if(strcmp(args[i], "<") == 0){
-                                infile = args[i + 1];
-                                args[i] = NULL;
-                            }
+                    char **right = NULL;
+                    for(i = 0; i < counter; i++){
+                        if(strcmp(args[i], "|") == 0){
+                            right = &args[i + 1];
+                            args[i] = NULL;
                         }
-                        if(file != NULL){
-                            if(append == 1){
-                                fd = open(file, O_WRONLY | O_CREAT | O_APPEND, 0644);
-                            }
-                            else{
-                                fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-                            }
-                            if(fd == -1){
-                                perror(file);
-                                exit(1);
-                            }
-                            dup2(fd, STDOUT_FILENO);
-                            close(fd);
-                        }
-                        if(infile != NULL){
-                            fd = open(infile, O_RDONLY);
-                            if(fd == -1){
-                                perror(infile);
-                                exit(1);
-                            }
-                            dup2(fd, STDIN_FILENO);
-                            close(fd);
-                        }
-                        execvp(args[0], args);
-                        perror(args[0]);
-                        exit(1);
                     }
-                    else{
+                    if(right != NULL){
+                        int pfd[2];
+                        pipe(pfd);
+                        pid_t p1 = fork();
+                        if(p1 == 0){
+                            dup2(pfd[1], STDOUT_FILENO);
+                            close(pfd[0]);
+                            close(pfd[1]);
+                            execvp(args[0], args);
+                            perror(args[0]);
+                            exit(1);
+                        }
+                        pid_t p2 = fork();
+                        if(p2 == 0){
+                            dup2(pfd[0], STDIN_FILENO);
+                            close(pfd[0]);
+                            close(pfd[1]);
+                            execvp(right[0], right);
+                            perror(right[0]);
+                            exit(1);
+                        }
+                        close(pfd[0]);
+                        close(pfd[1]);
+                        wait(NULL);
                         wait(NULL);
                     }
+                    else{
+                        pid_t pid = fork();
+                        if(pid == 0){
+                            char *file = NULL;
+                            char *infile = NULL;
+                            int append = 0;
+                            for(i = 0; i < counter; i++){
+                                if(strcmp(args[i], ">") == 0){
+                                    file = args[i + 1];
+                                    args[i] = NULL;
+                                }
+                                else if(strcmp(args[i], ">>") == 0){
+                                    file = args[i + 1];
+                                    args[i] = NULL;
+                                    append = 1;
+                                }
+                                else if(strcmp(args[i], "<") == 0){
+                                    infile = args[i + 1];
+                                    args[i] = NULL;
+                                }
+                            }
+                            if(file != NULL){
+                                if(append == 1){
+                                    fd = open(file, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                                }
+                                else{
+                                    fd = open(file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                                }
+                                if(fd == -1){
+                                    perror(file);
+                                    exit(1);
+                                }
+                                dup2(fd, STDOUT_FILENO);
+                                close(fd);
+                            }
+                            if(infile != NULL){
+                                fd = open(infile, O_RDONLY);
+                                if(fd == -1){
+                                    perror(infile);
+                                    exit(1);
+                                }
+                                dup2(fd, STDIN_FILENO);
+                                close(fd);
+                            }
+                            execvp(args[0], args);
+                            perror(args[0]);
+                            exit(1);
+                        }
+                        else{
+                            wait(NULL);
+                        }
+                    }
                 }
-                
             }
         }
     }
