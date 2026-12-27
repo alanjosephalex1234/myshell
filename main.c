@@ -98,15 +98,27 @@ int main(){
                                 if(strcmp(args[i], ">") == 0){
                                     file = args[i + 1];
                                     args[i] = NULL;
+                                    if(file == NULL){
+                                        printf("Missing file name!\n");
+                                        exit(1);
+                                    }
                                 }
                                 else if(strcmp(args[i], ">>") == 0){
                                     file = args[i + 1];
                                     args[i] = NULL;
                                     append = 1;
+                                    if(file == NULL){
+                                        printf("Missing file name!\n");
+                                        exit(1);
+                                    }
                                 }
                                 else if(strcmp(args[i], "<") == 0){
                                     infile = args[i + 1];
                                     args[i] = NULL;
+                                    if(infile == NULL){
+                                        printf("Missing file name!\n");
+                                        exit(1);
+                                    }
                                 }
                             }
                             if(file != NULL){
