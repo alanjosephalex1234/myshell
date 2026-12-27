@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <readline/readline.h>
 #include <string.h>
 #include <stdbool.h>
 #include <unistd.h>
@@ -6,13 +7,15 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <readline/history.h>
 
 void redirect(char **cmd, int count);
 
 int main(){
 
-    char a[100];
+    char *a;
     char cwd[1024];
+    char prompt[2048];
     char *args[20];
     int counter;
     int i, split;
@@ -22,17 +25,17 @@ int main(){
     while(true){
         counter = 0;
         getcwd(cwd, sizeof(cwd));
-        printf("%s> ", cwd);
-        if (fgets(a, sizeof(a), stdin) == NULL){
+        snprintf(prompt, sizeof(prompt),"%s> ", cwd);
+        a = readline(prompt);
+        if(a == NULL){
             printf("\n");
             break;
         }
         else{
-            a[strcspn(a, "\n")] = '\0';
-
             if(strcmp(a, "exit") == 0){
                 break;
             }
+            add_history(a);
             char *word = strtok(a, " ");
             while(word != NULL){
                 if(counter < 19){
@@ -113,6 +116,7 @@ int main(){
                 }
             }
         }
+        free(a);
     }
     return 0;
 }
