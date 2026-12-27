@@ -59,7 +59,10 @@ int main(){
                             args[i] = NULL;
                         }
                     }
-                    if(right != NULL){
+                    if(right != NULL && right[0] == NULL){
+                        printf("Missing command after |!\n");
+                    }
+                    else if(right != NULL){
                         int pfd[2];
                         pipe(pfd);
                         pid_t p1 = fork();
