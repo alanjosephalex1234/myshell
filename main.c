@@ -18,8 +18,8 @@ int main(){
     char cwd[1024];
     char prompt[2048];
     char *args[20];
-    int counter;
-    int i, split;
+    int counter, wordcount;
+    int i;
 
     signal(SIGINT, SIG_IGN);
 
@@ -55,45 +55,61 @@ int main(){
                 }
                 else{
                     char **right = NULL;
+                    char **cmds[20];
+                    int ncmds = 1;
+                    cmds[0] = &args[0];
                     for(i = 0; i < counter; i++){
                         if(strcmp(args[i], "|") == 0){
+                            cmds[ncmds] = &args[i + 1];
+                            ncmds++;
                             right = &args[i + 1];
                             args[i] = NULL;
-                            split = i + 1;
                         }
                     }
                     if(right != NULL && (right[0] == NULL || args[0] == NULL)){
                         printf("Missing command!\n");
                     }
                     else if(right != NULL){
-                        int pfd[2];
-                        pipe(pfd);
-                        pid_t p1 = fork();
-                        if(p1 == 0){
-                            dup2(pfd[1], STDOUT_FILENO);
-                            close(pfd[0]);
-                            close(pfd[1]);
-                            redirect(args, split - 1);
-                            signal(SIGINT, SIG_DFL);
-                            execvp(args[0], args);
-                            perror(args[0]);
-                            exit(1);
+                        int prev = 0;
+                        for(int k = 0; k < ncmds; k++){
+                            int pfd[2];
+                            if(k != (ncmds - 1)){
+                                pipe(pfd);
+                            }
+                            pid_t p1 = fork();
+                            if(p1 == 0){
+                                if(k != 0){
+                                    dup2(prev, STDIN_FILENO);
+                                    close(prev);
+                                }
+                                if(k != (ncmds - 1)){
+                                    dup2(pfd[1], STDOUT_FILENO);
+                                    close(pfd[0]);
+                                    close(pfd[1]);
+                                }
+                                wordcount = 0;
+                                while(cmds[k][wordcount] != NULL){
+                                    wordcount++;
+                                }
+                                redirect(cmds[k], wordcount);
+                                signal(SIGINT, SIG_DFL);
+                                execvp(cmds[k][0], cmds[k]);
+                                perror(cmds[k][0]);
+                                exit(1);
+                            }
+                            else{
+                                if(k != 0){
+                                    close(prev);
+                                }
+                                if(k != (ncmds - 1)){
+                                    close(pfd[1]);
+                                    prev = pfd[0];
+                                }
+                            }
                         }
-                        pid_t p2 = fork();
-                        if(p2 == 0){
-                            dup2(pfd[0], STDIN_FILENO);
-                            close(pfd[0]);
-                            close(pfd[1]);
-                            redirect(right, (counter - split));
-                            signal(SIGINT, SIG_DFL);
-                            execvp(right[0], right);
-                            perror(right[0]);
-                            exit(1);
+                        for(int k = 0; k < ncmds; k++){
+                            wait(NULL);
                         }
-                        close(pfd[0]);
-                        close(pfd[1]);
-                        wait(NULL);
-                        wait(NULL);
                     }
                     else{
                         pid_t pid = fork();
