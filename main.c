@@ -10,6 +10,7 @@
 #include <readline/history.h>
 
 void redirect(char **cmd, int count);
+int split_line(char *a, char **args);
 
 int main(){
 
@@ -36,15 +37,9 @@ int main(){
                 break;
             }
             add_history(a);
-            char *word = strtok(a, " ");
-            while(word != NULL){
-                if(counter < 19){
-                    args[counter] = word;
-                    counter++;
-                }
-                word = strtok(NULL, " ");
-            }
-            args[counter] = NULL;
+            
+            counter = split_line(a, args);
+
             if(args[0] != NULL){
                 if(strcmp(args[0], "cd") == 0){
                     if(args[1] == NULL){
@@ -176,4 +171,46 @@ void redirect(char **cmd, int count){
         dup2(fd, STDIN_FILENO);
         close(fd);
     }
+}
+
+int split_line(char *a, char **args){
+    int j = 0;
+    int counter = 0;
+    while(a[j] != '\0'){
+        while(a[j] == ' '){
+            j++;
+        }
+        if(a[j] == '\0'){
+            break;
+        }
+        else if(a[j] == '"'){
+            j++;
+            if(counter < 19){
+                args[counter] = &a[j];
+                counter++;
+            }
+            while(a[j] != '"' && a[j] != '\0'){
+                j++;
+            }
+            if(a[j] == '"'){
+                a[j] = '\0';
+                j++;
+            }
+        }
+        else{
+            if(counter < 19){
+                args[counter] = &a[j];
+                counter++;
+            }
+            while(a[j] != ' ' && a[j] != '\0'){
+                j++;
+            }
+            if(a[j] == ' '){
+                a[j] = '\0';
+                j++;
+            }
+        }
+    }
+    args[counter] = NULL;
+    return counter;
 }
