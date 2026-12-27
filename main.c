@@ -5,6 +5,7 @@
 #include <sys/wait.h>
 #include <stdlib.h>
 #include <fcntl.h>
+#include <signal.h>
 
 void redirect(char **cmd, int count);
 
@@ -15,6 +16,8 @@ int main(){
     char *args[20];
     int counter;
     int i, split;
+
+    signal(SIGINT, SIG_IGN);
 
     while(true){
         counter = 0;
@@ -73,6 +76,7 @@ int main(){
                             close(pfd[0]);
                             close(pfd[1]);
                             redirect(args, split - 1);
+                            signal(SIGINT, SIG_DFL);
                             execvp(args[0], args);
                             perror(args[0]);
                             exit(1);
@@ -83,6 +87,7 @@ int main(){
                             close(pfd[0]);
                             close(pfd[1]);
                             redirect(right, (counter - split));
+                            signal(SIGINT, SIG_DFL);
                             execvp(right[0], right);
                             perror(right[0]);
                             exit(1);
@@ -96,6 +101,7 @@ int main(){
                         pid_t pid = fork();
                         if(pid == 0){
                             redirect(args, counter);
+                            signal(SIGINT, SIG_DFL);
                             execvp(args[0], args);
                             perror(args[0]);
                             exit(1);
