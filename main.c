@@ -59,8 +59,8 @@ int main(){
                             args[i] = NULL;
                         }
                     }
-                    if(right != NULL && right[0] == NULL){
-                        printf("Missing command after |!\n");
+                    if(right != NULL && (right[0] == NULL || args[0] == NULL)){
+                        printf("Missing command!\n");
                     }
                     else if(right != NULL){
                         int pfd[2];
