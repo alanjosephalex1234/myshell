@@ -14,7 +14,7 @@ int main(){
     char cwd[1024];
     char *args[20];
     int counter;
-    int i;
+    int i, split;
 
     while(true){
         counter = 0;
@@ -58,6 +58,7 @@ int main(){
                         if(strcmp(args[i], "|") == 0){
                             right = &args[i + 1];
                             args[i] = NULL;
+                            split = i + 1;
                         }
                     }
                     if(right != NULL && (right[0] == NULL || args[0] == NULL)){
@@ -71,6 +72,7 @@ int main(){
                             dup2(pfd[1], STDOUT_FILENO);
                             close(pfd[0]);
                             close(pfd[1]);
+                            redirect(args, split - 1);
                             execvp(args[0], args);
                             perror(args[0]);
                             exit(1);
@@ -80,6 +82,7 @@ int main(){
                             dup2(pfd[0], STDIN_FILENO);
                             close(pfd[0]);
                             close(pfd[1]);
+                            redirect(right, (counter - split));
                             execvp(right[0], right);
                             perror(right[0]);
                             exit(1);
